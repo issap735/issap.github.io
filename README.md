@@ -1,4 +1,3 @@
-# issap.github.io
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,7 +12,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: 'Inter', sans-serif;
 }
 
 body{
@@ -21,40 +20,42 @@ body{
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #0f172a;
-  color: #e2e8f0;
+  background: linear-gradient(160deg,#0b1220,#0f1c33);
+  color: #e5e7eb;
   padding: 20px;
 }
 
 .container{
   width: 100%;
-  max-width: 380px;
+  max-width: 400px;
   text-align: center;
 }
 
 h1{
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 500;
+  margin-bottom: 30px;
+}
+
+/* Badge conexión */
+.status{
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
   margin-bottom: 35px;
-  letter-spacing: 1px;
+  background: #1f2937;
+  color: #9ca3af;
+  transition: all .3s ease;
 }
 
-/* Estado conexión */
-.connection{
-  font-size: 14px;
-  margin-bottom: 25px;
-  color: #94a3b8;
-}
-
-.connection span{
-  font-weight: 600;
-}
-
-.connected{
+.status.connected{
+  background: rgba(34,197,94,.15);
   color: #22c55e;
 }
 
-.disconnected{
+.status.disconnected{
+  background: rgba(239,68,68,.15);
   color: #ef4444;
 }
 
@@ -63,11 +64,11 @@ button{
   width: 100%;
   padding: 18px;
   margin: 12px 0;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid #334155;
   background: #1e293b;
   color: #cbd5e1;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: all .25s ease;
@@ -77,35 +78,27 @@ button:hover{
   background: #273449;
 }
 
-/* Animación Pulse */
-@keyframes pulseGreen {
-  0% { box-shadow: 0 0 0 0 rgba(34,197,94,.5); }
-  70% { box-shadow: 0 0 0 12px rgba(34,197,94,0); }
-  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
-}
-
-@keyframes pulseRed {
-  0% { box-shadow: 0 0 0 0 rgba(239,68,68,.5); }
-  70% { box-shadow: 0 0 0 12px rgba(239,68,68,0); }
-  100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+/* Animación sutil */
+@keyframes softPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
 }
 
 .active-on{
-  background: #14532d;
   border-color: #22c55e;
   color: #22c55e;
-  animation: pulseGreen 1.5s infinite;
+  animation: softPulse 2s infinite;
 }
 
 .active-off{
-  background: #7f1d1d;
   border-color: #ef4444;
   color: #ef4444;
-  animation: pulseRed 1.5s infinite;
+  animation: softPulse 2s infinite;
 }
 
 footer{
-  margin-top: 30px;
+  margin-top: 35px;
   font-size: 12px;
   color: #64748b;
 }
@@ -115,18 +108,16 @@ footer{
 <body>
 
 <div class="container">
-
   <h1>Control Remoto ESP32</h1>
 
-  <div class="connection">
-    Estado MQTT: <span id="connStatus" class="disconnected">Desconectado</span>
+  <div id="connStatus" class="status disconnected">
+    Desconectado
   </div>
 
-  <button id="btnOn" onclick="encender()">ENCENDER</button>
-  <button id="btnOff" onclick="apagar()">APAGAR</button>
+  <button id="btnOn">ENCENDER</button>
+  <button id="btnOff">APAGAR</button>
 
   <footer>MQTT Web Control</footer>
-
 </div>
 
 <script>
@@ -137,45 +128,39 @@ const client = mqtt.connect(BROKER);
 
 const btnOn  = document.getElementById("btnOn");
 const btnOff = document.getElementById("btnOff");
-const connStatus = document.getElementById("connStatus");
+const status = document.getElementById("connStatus");
 
-/* ===== Eventos MQTT ===== */
+/* Estado conexión */
 
 client.on("connect", () => {
-  connStatus.textContent = "Conectado";
-  connStatus.classList.remove("disconnected");
-  connStatus.classList.add("connected");
-});
-
-client.on("reconnect", () => {
-  connStatus.textContent = "Reconectando...";
+  status.textContent = "Conectado";
+  status.classList.remove("disconnected");
+  status.classList.add("connected");
 });
 
 client.on("close", () => {
-  connStatus.textContent = "Desconectado";
-  connStatus.classList.remove("connected");
-  connStatus.classList.add("disconnected");
+  status.textContent = "Desconectado";
+  status.classList.remove("connected");
+  status.classList.add("disconnected");
 });
 
 client.on("error", () => {
-  connStatus.textContent = "Error";
-  connStatus.classList.remove("connected");
-  connStatus.classList.add("disconnected");
+  status.textContent = "Error";
 });
 
-/* ===== Acciones ===== */
+/* Botones */
 
-function encender(){
+btnOn.addEventListener("click", () => {
   client.publish(TOPIC, "ON");
   btnOn.classList.add("active-on");
   btnOff.classList.remove("active-off");
-}
+});
 
-function apagar(){
+btnOff.addEventListener("click", () => {
   client.publish(TOPIC, "OFF");
   btnOff.classList.add("active-off");
   btnOn.classList.remove("active-on");
-}
+});
 </script>
 
 </body>
